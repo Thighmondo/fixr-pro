@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FIXR PRO"/>
+<meta name="theme-color" content="#f97316"/>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="apple-touch-icon" href="./icon-192.png"/>
+<title>FIXR PRO</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#0b0f1a;color:#f1f5f9;font-family:'Courier New',monospace;overscroll-behavior:none}
+  :root{--orange:#f97316;--green:#22c55e;--yellow:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--red:#ef4444;--bg:#0b0f1a;--card:#111827;--border:#1e2a3a;--muted:#64748b;--sub:#94a3b8}
+  #app{display:flex;flex-direction:column;height:100vh;max-width:700px;margin:0 auto}
+  /* Header */
+  #header{background:#111827;border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+  #logo{font-size:17px;font-weight:700;color:var(--orange);letter-spacing:1px}
+  #subtitle{font-size:11px;color:var(--muted)}
+  /* Nav */
+  #nav{display:flex;gap:3px;overflow-x:auto;padding:8px 10px;background:#0d1117;border-bottom:1px solid var(--border);flex-shrink:0;scrollbar-width:none}
+  #nav::-webkit-scrollbar{display:none}
+  .nav-btn{background:transparent;color:var(--muted);border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;flex-shrink:0}
+  .nav-btn.active{background:var(--orange);color:#fff}
+  /* Main */
+  #main{flex:1;overflow-y:auto;padding:14px;scrollbar-width:none}
+  #main::-webkit-scrollbar{display:none}
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+  .card-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .big-num{font-size:26px;font-weight:700}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:none}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  h2{font-size:18px;color:#f1f5f9;font-weight:700;font-family:inherit}
+  /* Badges */
+  .badge{border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;display:inline-block}
+  /* Buttons */
+  .btn{border-radius:8px;padding:9px 16px;font-size:14px;font-family:inherit;font-weight:600;cursor:pointer;border:none}
+  .btn.sm{padding:4px 11px;font-size:12px}
+  .btn.primary{background:var(--orange);color:#fff}
+  .btn.secondary{background:transparent;color:var(--orange);border:1px solid var(--orange)}
+  .btn.ghost{background:transparent;color:var(--sub);border:1px solid var(--border)}
+  .btn.success{background:#22c55e22;color:var(--green);border:1px solid #22c55e44}
+  .btn.danger{background:#ef444422;color:var(--red);border:1px solid #ef444444}
+  .btn.blue{background:#3b82f622;color:var(--blue);border:1px solid #3b82f644}
+  .btn.purple{background:#8b5cf622;color:var(--purple);border:1px solid #8b5cf644}
+  /* Inputs */
+  input,select,textarea{background:#0f1420;border:1px solid var(--border);border-radius:8px;color:#f1f5f9;padding:9px 12px;font-size:14px;font-family:inherit;width:100%;outline:none;-webkit-appearance:none}
+  textarea{resize:vertical}
+  .field{margin-bottom:13px}
+  .field label{display:block;color:var(--sub);font-size:12px;margin-bottom:4px}
+  .mini-input{padding:6px 8px;font-size:13px;width:auto}
+  /* Grid */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:12px}
+  .modal{background:#1a1f2e;border:1px solid #2d3548;border-radius:16px;padding:22px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .modal-head h3{font-size:17px;color:#f1f5f9;font-family:inherit}
+  .close-btn{background:none;border:none;color:var(--sub);font-size:26px;cursor:pointer;line-height:1;padding:0}
+  /* Tags */
+  .tag{border-radius:6px;padding:2px 8px;font-size:11px;font-weight:700;display:inline-block}
+  /* Mini stat card */
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+  /* Timer */
+  #timer-display{font-size:36px;font-weight:700;letter-spacing:3px;padding:10px 0;text-align:center;font-family:'Courier New',monospace}
+  /* Bluetooth bar */
+  .bt-bar{border-radius:12px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--border)}
+  .bt-bar.connected{background:#0d2018;border-color:#22c55e55}
+  /* Dim capture btn */
+  .cap-btn{background:#1e2a3a;border:1px solid var(--border);border-radius:6px;color:#fff;padding:5px 7px;cursor:pointer;font-size:11px;flex-shrink:0}
+  .cap-btn.active{background:var(--orange)}
+  /* Computed dims */
+  .dim-chip{background:#0f1420;border-radius:6px;padding:4px 10px;font-size:12px;display:inline-block}
+  /* Safe area for iPhone */
+  #nav{padding-bottom:max(8px, env(safe-area-inset-bottom))}
+  .page{display:none}
+  .page.active{display:block}
+  /* Section label */
+  .sec-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:14px 0 8px}
+  /* Recurring card */
+  .rec-panel{background:#0d1117;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+  /* Onboard tip */
+  .tip-card{background:#1a1230;border:1px solid #4c1d9544;border-radius:14px;padding:14px;margin-bottom:12px}
+  /* Toast */
+  #toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:opacity 0.3s;pointer-events:none}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div id="logo">🔧 FIXR PRO</div>
+    <button onclick="openDataManager()" style="background:#1e2a3a;border:1px solid var(--border);border-radius:8px;color:var(--sub);padding:6px 10px;font-size:16px;cursor:pointer;font-family:inherit" title="Backup & Data">⚙️</button>
+  </div>
+  <div id="nav">
+    <button class="nav-btn active" onclick="switchTab('dashboard')">⚡ Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('schedule')">📅 Schedule</button>
+    <button class="nav-btn" onclick="switchTab('clients')">👥 Clients</button>
+    <button class="nav-btn" onclick="switchTab('jobs')">🔧 Jobs</button>
+    <button class="nav-btn" onclick="switchTab('quotes')">📐 Quotes</button>
+    <button class="nav-btn" onclick="switchTab('invoice')">🧾 Invoice</button>
+    <button class="nav-btn" onclick="switchTab('finance')">💰 Finance</button>
+    <button class="nav-btn" onclick="switchTab('leads')">🎯 Leads</button>
+  </div>
+  <div id="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="grid-2" style="margin-bottom:12px" id="dash-stats"></div>
+      <div class="card" style="text-align:center">
+        <div class="card-title">⏱ Job Timer</div>
+        <div id="timer-display" style="color:var(--muted)">00:00:00</div>
+        <div class="flex" style="justify-content:center;margin-top:8px">
+          <button class="btn success" id="timer-btn" onclick="toggleTimer()">▶ Start</button>
+          <button class="btn ghost sm" onclick="resetTimer()">Reset</button>
+        </div>
+        <div id="timer-earn" style="margin-top:8px;color:var(--muted);font-size:13px"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Recent Jobs</div>
+        <div id="dash-recent"></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div id="page-schedule" class="page">
+      <div class="sec-head"><h2>📅 Schedule</h2><button class="btn primary sm" onclick="openModal('job')">+ New Job</button></div>
+      <div class="rec-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="font-weight:700;font-size:13px;color:var(--purple)">🔁 Recurring Jobs</div>
+          <button class="btn purple sm" onclick="openModal('recurring')">+ New</button>
+        </div>
+        <div id="recurring-list"></div>
+      </div>
+      <div class="sec-label">One-off Jobs</div>
+      <div id="schedule-list"></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div id="page-clients" class="page">
+      <div class="sec-head"><h2>👥 Clients</h2><button class="btn primary sm" onclick="openModal('client')">+ Add</button></div>
+      <div id="clients-list"></div>
+    </div>
+
+    <!-- JOBS -->
+    <div id="page-jobs" class="page">
+      <div class="sec-head"><h2>🔧 Jobs</h2><button class="btn primary sm" onclick="openModal('job')">+ New</button></div>
+      <div id="jobs-list"></div>
+    </div>
+
+    <!-- QUOTES -->
+    <div id="page-quotes" class="page">
+      <div id="quotes-view"></div>
+    </div>
+
+    <!-- INVOICE -->
+    <div id="page-invoice" class="page">
+      <h2 style="margin-bottom:16px">🧾 Invoices</h2>
+      <div id="invoice-list"></div>
+    </div>
+
+    <!-- FINANCE -->
+    <div id="page-finance" class="page">
+      <h2 style="margin-bottom:16px">💰 Finance</h2>
+      <div class="grid-2" id="finance-stats" style="margin-bottom:12px"></div>
+      <div class="card">
+        <div class="card-title">📊 Tax-Ready Breakdown</div>
+        <div id="finance-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- LEADS -->
+    <div id="page-leads" class="page">
+      <div class="sec-head"><h2>🎯 Leads</h2><button class="btn primary sm" onclick="openModal('lead')">+ Add Lead</button></div>
+      <div class="tip-card">
+        <div style="color:var(--purple);font-weight:700;margin-bottom:5px">💡 Property Manager Tip</div>
+        <div style="font-size:13px;color:var(--sub);line-height:1.6">Property managers = recurring income. Each one can be worth 10–30 jobs/year.</div>
+      </div>
+      <div id="leads-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-bg" class="modal-bg" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Storage ──────────────────────────────────────────────────────────────────
+const KEYS = { clients:'fixr_clients', jobs:'fixr_jobs', leads:'fixr_leads', recurring:'fixr_recurring', quotes:'fixr_quotes' };
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(KEYS[key])) || []; } catch { return []; }
+}
+function save(key, data) {
+  localStorage.setItem(KEYS[key], JSON.stringify(data));
+}
+
+// ── Default Data (only on first run) ─────────────────────────────────────────
+function initData() {
+  if (!localStorage.getItem(KEYS.clients)) {
+    save('clients', [
+      { id:1, name:"Sarah Mitchell", phone:"0412 345 678", email:"sarah@email.com", address:"12 Oak St, Northside", type:"Residential", notes:"Prefers morning calls", jobs:3 },
+      { id:2, name:"BlueSky Property Mgmt", phone:"0298 765 432", email:"mgmt@bluesky.com.au", address:"Level 2, 88 Collins St", type:"Property Manager", notes:"15 properties under management", jobs:8 },
+    ]);
+  }
+  if (!localStorage.getItem(KEYS.jobs)) {
+    save('jobs', [
+      { id:1, client:"Sarah Mitchell", title:"Fix leaking tap + showerhead", status:"Completed", date:"2025-03-10", start:"09:00", hours:2.5, rate:85, materials:45, invoiced:true, recurring:false },
+      { id:2, client:"BlueSky Property Mgmt", title:"Fence repair at Lot 4", status:"Scheduled", date:"2025-03-20", start:"08:00", hours:0, rate:85, materials:120, invoiced:false, recurring:false },
+    ]);
+  }
+  if (!localStorage.getItem(KEYS.leads)) {
+    save('leads', [
+      { id:1, name:"Greenfield Estates", type:"Property Manager", contact:"John Park", phone:"0412 999 000", status:"New", notes:"Manages 30+ properties" },
+    ]);
+  }
+  if (!localStorage.getItem(KEYS.recurring)) { save('recurring', []); }
+  if (!localStorage.getItem(KEYS.quotes)) { save('quotes', []); }
+}
+
+// ── State ────────────────────────────────────────────────────────────────────
+let currentTab = 'dashboard';
+let timerInterval = null, timerSeconds = 0, timerRunning = false;
+let btDevice = null, btStatus = 'idle', lastReading = null, captureTarget = null;
+let currentQuote = null, quoteView = 'list';
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const uid = () => Date.now() + Math.random();
+const fmt = s => `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+const money = n => '$' + (parseFloat(n)||0).toFixed(2);
+const esc = s => String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const BADGE_COLORS = { Completed:'#22c55e','In Progress':'#f59e0b',Scheduled:'#3b82f6',New:'#8b5cf6',Contacted:'#f59e0b',Invoiced:'#22c55e',Outstanding:'#f59e0b',Draft:'#64748b',Sent:'#3b82f6',Accepted:'#22c55e',Overdue:'#ef4444' };
+function badge(status) {
+  const c = BADGE_COLORS[status] || '#64748b';
+  return `<span class="badge" style="background:${c}22;color:${c};border:1px solid ${c}44">${esc(status)}</span>`;
+}
+function tag(text, color) {
+  return `<span class="tag" style="background:${color}22;color:${color};border:1px solid ${color}44">${esc(text)}</span>`;
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', ['dashboard','schedule','clients','jobs','quotes','invoice','finance','leads'][i] === tab));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-'+tab));
+  renderTab(tab);
+}
+function renderTab(tab) {
+  const renders = { dashboard:renderDashboard, schedule:renderSchedule, clients:renderClients, jobs:renderJobs, quotes:renderQuotes, invoice:renderInvoice, finance:renderFinance, leads:renderLeads };
+  renders[tab]?.();
+}
+
+// ── TIMER ────────────────────────────────────────────────────────────────────
+function toggleTimer() {
+  timerRunning = !timerRunning;
+  document.getElementById('timer-btn').textContent = timerRunning ? '⏸ Pause' : '▶ Start';
+  document.getElementById('timer-btn').className = 'btn sm ' + (timerRunning ? 'danger' : 'success');
+  document.getElementById('timer-display').style.color = timerRunning ? 'var(--orange)' : 'var(--muted)';
+  if (timerRunning) {
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      document.getElementById('timer-display').textContent = fmt(timerSeconds);
+      if (timerSeconds > 0) {
+        const hrs = timerSeconds/3600, earn = (hrs*85).toFixed(2);
+        document.getElementById('timer-earn').innerHTML = `${hrs.toFixed(2)} hrs @ $85/hr = <span style="color:var(--green)">${money(earn)}</span>`;
+      }
+    }, 1000);
+  } else { clearInterval(timerInterval); }
+}
+function resetTimer() { clearInterval(timerInterval); timerRunning=false; timerSeconds=0; document.getElementById('timer-display').textContent='00:00:00'; document.getElementById('timer-display').style.color='var(--muted)'; document.getElementById('timer-btn').textContent='▶ Start'; document.getElementById('timer-btn').className='btn success sm'; document.getElementById('timer-earn').textContent=''; }
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const jobs = load('jobs'), clients = load('clients');
+  const revenue = jobs.filter(j=>j.invoiced).reduce((a,j)=>a+(j.hours*j.rate+j.materials),0);
+  const outstanding = jobs.filter(j=>!j.invoiced&&j.status==='Completed').reduce((a,j)=>a+(j.hours*j.rate+j.materials),0);
+  const upcoming = jobs.filter(j=>j.status==='Scheduled').length;
+  const stats = [['Revenue',money(revenue),'var(--green)'],['Outstanding',money(outstanding),'var(--yellow)'],['Clients',clients.length,'var(--blue)'],['Upcoming',upcoming,'var(--purple)']];
+  document.getElementById('dash-stats').innerHTML = stats.map(([l,v,c])=>`
+    <div class="stat-card" style="border-left:3px solid ${c}">
+      <div class="card-title">${l}</div>
+      <div class="big-num" style="color:${c}">${v}</div>
+    </div>`).join('');
+  const recent = [...jobs].reverse().slice(0,4);
+  document.getElementById('dash-recent').innerHTML = recent.length ? recent.map(j=>`
+    <div class="row">
+      <div><div style="font-weight:600;font-size:13px">${esc(j.title)}</div><div style="font-size:11px;color:var(--muted)">${esc(j.client)} · ${j.date}</div></div>
+      ${badge(j.invoiced?'Invoiced':j.status)}
+    </div>`).join('') : '<div style="color:var(--muted);font-size:13px">No jobs yet.</div>';
+}
+
+// ── SCHEDULE ──────────────────────────────────────────────────────────────────
+function renderSchedule() {
+  renderRecurring();
+  const jobs = load('jobs');
+  const byStatus = {Scheduled:[],['In Progress']:[],Completed:[]};
+  jobs.forEach(j=>{ if(byStatus[j.status]) byStatus[j.status].push(j); });
+  let html = '';
+  ['Scheduled','In Progress','Completed'].forEach(st=>{
+    const list = byStatus[st];
+    if (!list.length) return;
+    html += `<div class="sec-label">${st}</div>`;
+    list.forEach(j=>{
+      html += `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+          <div style="flex:1;padding-right:10px">
+            <div style="font-weight:700">${esc(j.title)}${j.recurring?'<span style="margin-left:6px;font-size:10px;background:#8b5cf622;color:var(--purple);border:1px solid #8b5cf644;border-radius:10px;padding:1px 6px">🔁</span>':''}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px">${esc(j.client)} · 📅 ${j.date} · ⏰ ${j.start||'—'}</div>
+          </div>
+          ${badge(j.status)}
+        </div>
+        <div class="flex">
+          ${j.status==='Scheduled'?`<button class="btn success sm" onclick="startJob(${j.id})">▶ Start</button>`:''}
+          ${j.status==='In Progress'?`<button class="btn success sm" onclick="completeJob(${j.id})">✓ Complete</button>`:''}
+          <button class="btn ghost sm" onclick="mapJob(${j.id})">🗺 Map</button>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('schedule-list').innerHTML = html || '<div style="color:var(--muted);font-size:13px">No jobs scheduled.</div>';
+}
+
+function renderRecurring() {
+  const recs = load('recurring'), clients = load('clients');
+  const html = recs.length ? recs.map(r=>`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-weight:600;font-size:13px">${esc(r.title)}</div>
+        ${tag({weekly:'Weekly',fortnightly:'Fortnightly',monthly:'Monthly',quarterly:'Quarterly'}[r.frequency]||r.frequency,'#8b5cf6')}
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${esc(r.client)} · Next: <strong style="color:#f1f5f9">${r.nextDate||'—'}</strong></div>
+      <div class="flex">
+        <button class="btn success sm" onclick="spawnJob(${r.id})">▶ Spawn Job</button>
+        <button class="btn danger sm" onclick="deleteRecurring(${r.id})">Remove</button>
+      </div>
+    </div>`).join('') : '<div style="color:var(--muted);font-size:13px">None set up yet.</div>';
+  document.getElementById('recurring-list').innerHTML = html;
+}
+
+function startJob(id) { updateJobStatus(id,'In Progress'); }
+function completeJob(id) {
+  const jobs = load('jobs');
+  const hrs = timerSeconds>0 ? parseFloat((timerSeconds/3600).toFixed(2)) : 2;
+  save('jobs', jobs.map(j=>j.id===id?{...j,status:'Completed',hours:hrs}:j));
+  toast('Job completed!'); renderSchedule();
+}
+function mapJob(id) {
+  const jobs=load('jobs'), clients=load('clients'), j=jobs.find(x=>x.id===id);
+  if (!j) return;
+  const c=clients.find(x=>x.name===j.client);
+  const addr=c?.address||j.client;
+  window.open('https://maps.google.com/?q='+encodeURIComponent(addr));
+}
+function updateJobStatus(id,status) {
+  const jobs=load('jobs');
+  save('jobs',jobs.map(j=>j.id===id?{...j,status}:j));
+  renderSchedule();
+}
+function spawnJob(recId) {
+  const recs=load('recurring'), r=recs.find(x=>x.id===recId); if(!r) return;
+  const jobs=load('jobs');
+  jobs.push({id:uid(),client:r.client,title:r.title+' (Recurring)',status:'Scheduled',date:r.nextDate,start:r.start,hours:0,rate:r.rate,materials:r.materials,invoiced:false,recurring:true});
+  save('jobs',jobs);
+  // Advance date
+  const d=new Date(r.nextDate);
+  if (r.frequency==='weekly') d.setDate(d.getDate()+7);
+  else if (r.frequency==='fortnightly') d.setDate(d.getDate()+14);
+  else if (r.frequency==='monthly') d.setMonth(d.getMonth()+1);
+  else if (r.frequency==='quarterly') d.setMonth(d.getMonth()+3);
+  save('recurring',recs.map(x=>x.id===recId?{...x,nextDate:d.toISOString().split('T')[0]}:x));
+  toast('Job spawned to schedule!'); renderSchedule();
+}
+function deleteRecurring(id) {
+  if (!confirm('Remove this recurring job?')) return;
+  save('recurring',load('recurring').filter(r=>r.id!==id));
+  renderSchedule();
+}
+
+// ── CLIENTS ───────────────────────────────────────────────────────────────────
+function renderClients() {
+  const clients=load('clients');
+  document.getElementById('clients-list').innerHTML = clients.length ? clients.map(c=>`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <div>
+          <div style="font-weight:700;font-size:15px">${esc(c.name)}</div>
+          ${tag(c.type, c.type==='Property Manager'?'#8b5cf6':'#3b82f6')}
+        </div>
+        <div style="font-size:12px;color:var(--muted)">${c.jobs||0} jobs</div>
+      </div>
+      <div style="font-size:13px;color:var(--sub)">📞 ${esc(c.phone)} · ✉ ${esc(c.email)}</div>
+      <div style="font-size:13px;color:var(--sub);margin-top:3px">📍 ${esc(c.address)}</div>
+      ${c.notes?`<div style="font-size:12px;color:var(--muted);margin-top:5px;font-style:italic">"${esc(c.notes)}"</div>`:''}
+      <div class="flex" style="margin-top:10px">
+        <button class="btn secondary sm" onclick="window.open('tel:${esc(c.phone)}')">📞 Call</button>
+        <button class="btn ghost sm" onclick="window.open('sms:${esc(c.phone)}')">💬 SMS</button>
+        <button class="btn ghost sm" onclick="window.open('https://maps.google.com/?q='+encodeURIComponent('${esc(c.address)}'))">🗺 Map</button>
+        <button class="btn danger sm" onclick="deleteClient(${c.id})">🗑</button>
+      </div>
+    </div>`).join('') : '<div style="color:var(--muted);font-size:13px">No clients yet.</div>';
+}
+function deleteClient(id) {
+  if (!confirm('Delete this client?')) return;
+  save('clients',load('clients').filter(c=>c.id!==id));
+  renderClients();
+}
+
+// ── JOBS ──────────────────────────────────────────────────────────────────────
+function renderJobs() {
+  const jobs=load('jobs');
+  document.getElementById('jobs-list').innerHTML = jobs.length ? [...jobs].reverse().map(j=>`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div style="font-weight:700;flex:1;padding-right:10px">${esc(j.title)}</div>
+        ${badge(j.invoiced?'Invoiced':j.status)}
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${esc(j.client)} · ${j.date}</div>
+      <div class="grid-3">
+        ${[['Hours',j.hours+'h'],['Rate','$'+j.rate+'/h'],['Materials','$'+j.materials]].map(([l,v])=>`
+        <div style="background:#0f1420;border-radius:8px;padding:7px 10px;text-align:center">
+          <div style="font-size:11px;color:var(--muted)">${l}</div>
+          <div style="font-weight:700;font-size:14px">${v}</div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--green);font-weight:700">Total: ${money(j.hours*j.rate+j.materials)}</span>
+        ${!j.invoiced&&j.status==='Completed'?`<button class="btn success sm" onclick="openInvoiceModal(${j.id})">🧾 Invoice</button>`:''}
+      </div>
+    </div>`).join('') : '<div style="color:var(--muted);font-size:13px">No jobs yet.</div>';
+}
+
+// ── INVOICE ───────────────────────────────────────────────────────────────────
+function renderInvoice() {
+  const jobs=load('jobs').filter(j=>j.status==='Completed'||j.invoiced);
+  document.getElementById('invoice-list').innerHTML = jobs.length ? jobs.map(j=>{
+    const total=j.hours*j.rate+j.materials;
+    return `<div class="card" style="border-left:3px solid ${j.invoiced?'var(--green)':'var(--yellow)'}">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <div style="font-weight:700">${esc(j.client)}</div>
+        ${badge(j.invoiced?'Invoiced':'Outstanding')}
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${esc(j.title)} · ${j.date}</div>
+      <div style="font-size:13px;color:var(--sub)">Labour: ${j.hours}h × $${j.rate} = ${money(j.hours*j.rate)}</div>
+      <div style="font-size:13px;color:var(--sub)">Materials: $${j.materials}</div>
+      <div style="font-size:17px;font-weight:700;margin-top:7px">Total: ${money(total)}</div>
+      ${!j.invoiced?`<div class="flex" style="margin-top:10px">
+        <button class="btn success sm" onclick="markPaid(${j.id})">✓ Mark Paid</button>
+        <button class="btn secondary sm" onclick="openInvoiceModal(${j.id})">📤 Send</button>
+      </div>`:''}
+    </div>`;
+  }).join('') : '<div style="color:var(--muted);font-size:13px">No completed jobs yet.</div>';
+}
+function markPaid(id) {
+  save('jobs',load('jobs').map(j=>j.id===id?{...j,invoiced:true,status:'Completed'}:j));
+  toast('Marked as paid!'); renderInvoice(); renderDashboard();
+}
+function openInvoiceModal(id) {
+  const j=load('jobs').find(x=>x.id===id); if(!j) return;
+  const total=j.hours*j.rate+j.materials;
+  showModal('Invoice Preview',`
+    <div style="background:#0f1420;border-radius:10px;padding:16px;margin-bottom:16px">
+      <div style="font-weight:700;color:var(--orange);margin-bottom:12px">INVOICE</div>
+      <div style="font-size:13px;color:var(--sub);line-height:2.2">
+        <div>Client: <span style="color:#f1f5f9">${esc(j.client)}</span></div>
+        <div>Job: <span style="color:#f1f5f9">${esc(j.title)}</span></div>
+        <div>Date: <span style="color:#f1f5f9">${j.date}</span></div>
+        <div>Labour: <span style="color:#f1f5f9">${j.hours}h × $${j.rate} = ${money(j.hours*j.rate)}</span></div>
+        <div>Materials: <span style="color:#f1f5f9">$${j.materials}</span></div>
+        <div style="border-top:1px solid #2d3548;padding-top:8px;margin-top:4px"><strong style="color:var(--green);font-size:17px">TOTAL: ${money(total)}</strong></div>
+      </div>
+    </div>
+    <button class="btn success" onclick="markPaid(${j.id});closeModal()">✓ Mark Sent & Paid</button>
+  `);
+}
+
+// ── FINANCE ───────────────────────────────────────────────────────────────────
+function renderFinance() {
+  const jobs=load('jobs');
+  const revenue=jobs.filter(j=>j.invoiced).reduce((a,j)=>a+(j.hours*j.rate+j.materials),0);
+  const outstanding=jobs.filter(j=>!j.invoiced&&j.status==='Completed').reduce((a,j)=>a+(j.hours*j.rate+j.materials),0);
+  const materials=jobs.reduce((a,j)=>a+parseFloat(j.materials||0),0);
+  const stats=[['Total Earned',money(revenue+outstanding),'#f1f5f9'],['Collected',money(revenue),'var(--green)'],['Outstanding',money(outstanding),'var(--yellow)'],['Materials',money(materials),'var(--red)']];
+  document.getElementById('finance-stats').innerHTML=stats.map(([l,v,c])=>`
+    <div class="stat-card"><div class="card-title">${l}</div><div style="font-size:20px;font-weight:700;color:${c}">${v}</div></div>`).join('');
+  document.getElementById('finance-breakdown').innerHTML=jobs.map(j=>`
+    <div class="row" style="font-size:13px">
+      <div><div style="font-weight:600">${esc(j.title)}</div><div style="color:var(--muted)">${j.date}</div></div>
+      <div style="text-align:right"><div style="color:var(--green);font-weight:700">${money(j.hours*j.rate+j.materials)}</div><div style="color:var(--red);font-size:11px">-$${j.materials} mat.</div></div>
+    </div>`).join('') + `<div style="padding:10px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:700;margin-top:4px"><span>Net Income</span><span style="color:var(--green)">${money(revenue-jobs.filter(j=>j.invoiced).reduce((a,j)=>a+parseFloat(j.materials||0),0))}</span></div>`;
+}
+
+// ── LEADS ─────────────────────────────────────────────────────────────────────
+function renderLeads() {
+  const leads=load('leads');
+  document.getElementById('leads-list').innerHTML=leads.length?leads.map(l=>`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <div style="font-weight:700">${esc(l.name)}</div>${badge(l.status)}
+      </div>
+      ${tag(l.type,l.type==='Property Manager'?'#8b5cf6':'#3b82f6')}
+      <div style="font-size:13px;color:var(--sub);margin-top:7px">${esc(l.contact)} · ${esc(l.phone)}</div>
+      ${l.notes?`<div style="font-size:12px;color:var(--muted);margin-top:4px;font-style:italic">"${esc(l.notes)}"</div>`:''}
+      <div class="flex" style="margin-top:10px">
+        <button class="btn secondary sm" onclick="window.open('tel:${esc(l.phone)}')">📞 Call</button>
+        <button class="btn ghost sm" onclick="updateLeadStatus(${l.id},'Contacted')">✓ Contacted</button>
+        <button class="btn success sm" onclick="convertLead(${l.id})">➕ Convert</button>
+        <button class="btn danger sm" onclick="deleteLead(${l.id})">🗑</button>
+      </div>
+    </div>`).join(''):'<div style="color:var(--muted);font-size:13px">No leads yet.</div>';
+}
+function updateLeadStatus(id,status){save('leads',load('leads').map(l=>l.id===id?{...l,status}:l));renderLeads();}
+function convertLead(id){
+  const l=load('leads').find(x=>x.id===id);if(!l)return;
+  const clients=load('clients');clients.push({id:uid(),name:l.name,phone:l.phone,email:'',address:'',type:l.type,notes:l.notes,jobs:0});
+  save('clients',clients);save('leads',load('leads').filter(x=>x.id!==id));
+  toast('Converted to client!');renderLeads();
+}
+function deleteLead(id){if(!confirm('Delete lead?'))return;save('leads',load('leads').filter(l=>l.id!==id));renderLeads();}
+
+// ── QUOTE BUILDER ─────────────────────────────────────────────────────────────
+const TASK_RATES={
+  'Paint walls':{unit:'m²',rate:8,useWall:true},'Paint ceiling':{unit:'m²',rate:9,useWall:false},
+  'Lay flooring':{unit:'m²',rate:25,useWall:false},'Install skirting':{unit:'m',rate:12,usePerim:true},
+  'Install cornice':{unit:'m',rate:14,usePerim:true},'Plaster / patch':{unit:'m²',rate:35,useWall:true},
+  'Tile floor':{unit:'m²',rate:55,useWall:false},'Tile walls':{unit:'m²',rate:60,useWall:true},
+  'Install door':{unit:'unit',rate:180},'Install window':{unit:'unit',rate:220},
+  'Fence panel':{unit:'m',rate:45,usePerim:true},'Deck boards':{unit:'m²',rate:65,useWall:false},
+  'General labour':{unit:'hr',rate:85}
+};
+
+function blankQuote(){return{id:uid(),client:load('clients')[0]?.name||'',title:'',date:new Date().toISOString().split('T')[0],status:'Draft',rooms:[],lineItems:[],margin:20,notes:''};}
+function calcRoom(r){const l=parseFloat(r.length)||0,w=parseFloat(r.width)||0,h=parseFloat(r.height)||0;return{...r,area:+(l*w).toFixed(2),wallArea:+(2*(l+w)*h).toFixed(2),perimeter:+(2*(l+w)).toFixed(2)};}
+function qSubtotal(q){return(q.rooms||[]).reduce((a,r)=>a+r.tasks.reduce((b,t)=>b+t.cost,0),0)+(q.lineItems||[]).reduce((a,l)=>a+l.cost,0);}
+function qTotal(q){return qSubtotal(q)*(1+(q.margin||0)/100);}
+
+function renderQuotes(){
+  if(quoteView==='list') renderQuoteList();
+  else renderQuoteBuild();
+}
+
+function renderQuoteList(){
+  const quotes=load('quotes'), clients=load('clients');
+  let html=`<div class="sec-head"><h2>📐 Quotes</h2><button class="btn primary sm" onclick="newQuote()">+ New Quote</button></div>`;
+  if(!quotes.length) html+=`<div class="card" style="text-align:center;padding:32px;color:var(--muted)">No quotes yet. Hit + New Quote to start.</div>`;
+  quotes.forEach(q=>{
+    const tot=qTotal(q);
+    html+=`<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div><div style="font-weight:700;font-size:15px">${esc(q.title)||'Untitled'}</div><div style="font-size:13px;color:var(--muted)">${esc(q.client)} · ${q.date}</div></div>
+        ${badge(q.status)}
+      </div>
+      <div style="font-size:20px;font-weight:700;color:var(--green);margin-bottom:10px">${money(tot)}</div>
+      <div class="flex">
+        <button class="btn sm" onclick="editQuote(${q.id})">✏ Edit</button>
+        <button class="btn success sm" onclick="setQuoteStatus(${q.id},'Sent')">📤 Sent</button>
+        <button class="btn ghost sm" onclick="setQuoteStatus(${q.id},'Accepted')">✓ Accepted</button>
+        <button class="btn danger sm" onclick="deleteQuote(${q.id})">🗑</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('quotes-view').innerHTML=html;
+}
+
+function newQuote(){currentQuote=blankQuote();quoteView='build';renderQuoteBuild();}
+function editQuote(id){currentQuote=load('quotes').find(q=>q.id===id);if(!currentQuote)return;quoteView='build';renderQuoteBuild();}
+function setQuoteStatus(id,status){save('quotes',load('quotes').map(q=>q.id===id?{...q,status}:q));renderQuoteList();}
+function deleteQuote(id){if(!confirm('Delete quote?'))return;save('quotes',load('quotes').filter(q=>q.id!==id));renderQuoteList();}
+
+function saveQuote(){
+  const quotes=load('quotes');
+  if(quotes.find(q=>q.id===currentQuote.id)) save('quotes',quotes.map(q=>q.id===currentQuote.id?currentQuote:q));
+  else save('quotes',[...quotes,currentQuote]);
+  quoteView='list'; toast('Quote saved!'); renderQuoteList();
+}
+
+function addRoom(){
+  currentQuote.rooms.push(calcRoom({id:uid(),name:'Room '+(currentQuote.rooms.length+1),length:'',width:'',height:'',tasks:[]}));
+  renderQuoteBuild();
+}
+function removeRoom(id){currentQuote.rooms=currentQuote.rooms.filter(r=>r.id!==id);renderQuoteBuild();}
+function updateRoomField(id,field,val){
+  currentQuote.rooms=currentQuote.rooms.map(r=>r.id===id?calcRoom({...r,[field]:val}):r);
+  renderQuoteBuild();
+}
+function addTask(roomId,taskName){
+  if(!taskName) return;
+  const tr=TASK_RATES[taskName]; if(!tr) return;
+  currentQuote.rooms=currentQuote.rooms.map(r=>{
+    if(r.id!=roomId) return r;
+    const qty=tr.unit==='m²'?(tr.useWall?r.wallArea||0:r.area||0):tr.unit==='m'?r.perimeter||0:1;
+    return{...r,tasks:[...r.tasks,{id:uid(),name:taskName,qty:+qty.toFixed(2),unit:tr.unit,rate:tr.rate,cost:+(qty*tr.rate).toFixed(2)}]};
+  });
+  renderQuoteBuild();
+}
+function removeTask(roomId,taskId){currentQuote.rooms=currentQuote.rooms.map(r=>r.id!=roomId?r:{...r,tasks:r.tasks.filter(t=>t.id!=taskId)});renderQuoteBuild();}
+function addLineItem(){currentQuote.lineItems.push({id:uid(),desc:'',qty:1,unit:'hr',rate:85,cost:85});renderQuoteBuild();}
+function removeLineItem(id){currentQuote.lineItems=currentQuote.lineItems.filter(l=>l.id!=id);renderQuoteBuild();}
+function updateLineItem(id,field,val){
+  currentQuote.lineItems=currentQuote.lineItems.map(li=>{
+    if(li.id!=id)return li;const u={...li,[field]:field==='desc'?val:parseFloat(val)||0};return{...u,cost:+(u.qty*u.rate).toFixed(2)};
+  });renderQuoteBuild();
+}
+function updateQuoteField(field,val){
+  if(field==='margin')currentQuote.margin=parseFloat(val)||0;
+  else currentQuote[field]=val;
+  if(field==='margin'||field==='title'||field==='client'||field==='date') renderQuoteTotals();
+}
+function setCaptureTarget(roomId,field){
+  captureTarget={roomId:parseInt(roomId)||roomId,field};
+  document.querySelectorAll('.cap-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  toast('Point laser at target, then pull trigger');
+}
+
+function renderQuoteBuild(){
+  const q=currentQuote;
+  const clients=load('clients');
+  let html=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <button class="btn ghost sm" onclick="quoteView='list';renderQuoteList()">← Back</button>
+      <span style="font-weight:700;font-size:16px;color:#f1f5f9">Quote Builder</span>
+    </div>
+
+    <!-- Bluetooth -->
+    <div class="bt-bar ${btStatus==='connected'?'connected':''}" id="bt-bar">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-weight:700;font-size:13px;color:${btStatus==='connected'?'var(--green)':'var(--orange)'}">
+            📡 Bosch Laser — ${btStatus==='connected'?'Connected ✓':btStatus==='connecting'?'Searching…':btStatus==='error'?'Unavailable':'Not connected'}
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">
+            ${btStatus==='connected'?(lastReading!=null?'Last: '+lastReading+' m':'Waiting for reading…'):'Connect your Bosch GLM for auto-fill dimensions.'}
+          </div>
+        </div>
+        ${btStatus!=='connected'
+          ?`<button class="btn blue sm" onclick="connectBluetooth()" ${btStatus==='connecting'?'disabled':''}>🔵 ${btStatus==='connecting'?'Searching…':'Connect'}</button>`
+          :`<button class="btn danger sm" onclick="disconnectBluetooth()">Disconnect</button>`}
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="card">
+      <div class="grid-2">
+        <div class="field"><label>Quote Title</label><input value="${esc(q.title)}" oninput="updateQuoteField('title',this.value)" placeholder="e.g. Bathroom renovation"></div>
+        <div class="field"><label>Date</label><input type="date" value="${q.date}" oninput="updateQuoteField('date',this.value)"></div>
+      </div>
+      <div class="field"><label>Client</label>
+        <select onchange="updateQuoteField('client',this.value)">
+          ${clients.map(c=>`<option${c.name===q.client?' selected':''}>${esc(c.name)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <!-- Rooms -->
+    <div class="sec-label">Rooms / Areas</div>
+    ${q.rooms.map(r=>`
+    <div class="card" style="border-left:3px solid var(--blue)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <input value="${esc(r.name)}" oninput="currentQuote.rooms.find(x=>x.id==${r.id}).name=this.value"
+          style="background:transparent;border:none;color:#f1f5f9;font-size:15px;font-weight:700;font-family:inherit;outline:none;flex:1;width:auto">
+        <button class="btn danger sm" onclick="removeRoom(${r.id})">✕</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:10px">
+        ${['length','width','height'].map(f=>`
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:3px;text-transform:capitalize">${f} (m)</div>
+          <div style="display:flex;gap:4px">
+            <input type="number" value="${r[f]||''}" oninput="updateRoomField(${r.id},'${f}',this.value)" placeholder="0.00"
+              style="flex:1;padding:6px 8px;font-size:13px">
+            ${btStatus==='connected'?`<button class="cap-btn" onclick="setCaptureTarget(${r.id},'${f}')">📡</button>`:''}
+          </div>
+        </div>`).join('')}
+      </div>
+      ${r.area>0?`<div class="flex" style="margin-bottom:10px;flex-wrap:wrap">
+        <div class="dim-chip"><span style="color:var(--muted)">Floor: </span><span style="color:var(--blue);font-weight:700">${r.area}m²</span></div>
+        <div class="dim-chip"><span style="color:var(--muted)">Walls: </span><span style="color:var(--blue);font-weight:700">${r.wallArea}m²</span></div>
+        <div class="dim-chip"><span style="color:var(--muted)">Perim: </span><span style="color:var(--blue);font-weight:700">${r.perimeter}m</span></div>
+      </div>`:''}
+      <select onchange="addTask(${r.id},this.value);this.value=''" style="margin-bottom:8px;color:var(--muted);font-size:13px">
+        <option value="">+ Add task to this room…</option>
+        ${Object.entries(TASK_RATES).map(([k,v])=>`<option value="${k}">${k} — ${v.rate}/${v.unit}</option>`).join('')}
+      </select>
+      ${r.tasks.map(t=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#0f1420;border-radius:8px;margin-bottom:5px;font-size:13px">
+        <div><span style="color:#f1f5f9;font-weight:600">${esc(t.name)}</span><span style="color:var(--muted);margin-left:8px">${t.qty} ${t.unit} × $${t.rate}</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="color:var(--green);font-weight:700">$${t.cost.toFixed(2)}</span>
+          <button onclick="removeTask(${r.id},${t.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:16px">×</button>
+        </div>
+      </div>`).join('')}
+    </div>`).join('')}
+    <button class="btn blue" onclick="addRoom()">+ Add Room / Area</button>
+
+    <!-- Line items -->
+    <div class="sec-label">Additional Line Items</div>
+    ${q.lineItems.map(li=>`
+    <div class="card" style="padding:10px 14px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <input value="${esc(li.desc)}" oninput="updateLineItem(${li.id},'desc',this.value)" placeholder="Description" style="flex:1;min-width:100px;padding:6px 8px;font-size:13px">
+        <input type="number" value="${li.qty}" oninput="updateLineItem(${li.id},'qty',this.value)" style="width:55px;padding:6px 8px;font-size:13px">
+        <input value="${li.unit}" oninput="updateLineItem(${li.id},'unit',this.value)" style="width:45px;padding:6px 8px;font-size:13px">
+        <input type="number" value="${li.rate}" oninput="updateLineItem(${li.id},'rate',this.value)" style="width:65px;padding:6px 8px;font-size:13px">
+        <span style="color:var(--green);font-weight:700;font-size:14px">$${li.cost.toFixed(2)}</span>
+        <button onclick="removeLineItem(${li.id})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:18px">×</button>
+      </div>
+    </div>`).join('')}
+    <button class="btn ghost" onclick="addLineItem()">+ Add Line Item</button>
+
+    <!-- Totals -->
+    <div class="card" style="margin-top:16px;border-left:3px solid var(--orange)" id="quote-totals">
+      ${renderQuoteTotalsHTML(q)}
+    </div>
+
+    <!-- Notes -->
+    <div class="field" style="margin-top:12px">
+      <label>Notes / Terms</label>
+      <textarea rows="3" oninput="currentQuote.notes=this.value" placeholder="Payment terms, exclusions, validity…">${esc(q.notes)}</textarea>
+    </div>
+
+    <div class="flex" style="margin-bottom:40px">
+      <button class="btn primary" onclick="saveQuote()">💾 Save Quote</button>
+      <button class="btn ghost" onclick="quoteView='list';renderQuoteList()">Cancel</button>
+    </div>
+  `;
+  document.getElementById('quotes-view').innerHTML=html;
+}
+
+function renderQuoteTotalsHTML(q){
+  const sub=qSubtotal(q), tot=qTotal(q);
+  return `
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--sub)">Subtotal</span><span style="font-weight:600">${money(sub)}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="color:var(--sub)">Margin / Markup</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input type="number" value="${q.margin}" oninput="updateQuoteField('margin',this.value)" style="width:55px;padding:6px 8px;font-size:13px;text-align:right">
+        <span style="color:var(--muted)">%</span>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)">
+      <span style="font-weight:700;font-size:16px">TOTAL</span>
+      <span style="font-weight:700;font-size:22px;color:var(--green)">${money(tot)}</span>
+    </div>`;
+}
+function renderQuoteTotals(){
+  const el=document.getElementById('quote-totals');
+  if(el&&currentQuote) el.innerHTML=renderQuoteTotalsHTML(currentQuote);
+}
+
+// ── BLUETOOTH ─────────────────────────────────────────────────────────────────
+async function connectBluetooth(){
+  if(!navigator.bluetooth){btStatus='error';renderQuoteBuild();return;}
+  btStatus='connecting';renderQuoteBuild();
+  try{
+    const device=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:['6e400001-b5a3-f393-e0a9-e50e24dcca9e']
+    });
+    btDevice=device;
+    device.addEventListener('gattserverdisconnected',()=>{btStatus='idle';btDevice=null;renderQuoteBuild();});
+    const server=await device.gatt.connect();
+    const svc=await server.getPrimaryService('6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    const rx=await svc.getCharacteristic('6e400003-b5a3-f393-e0a9-e50e24dcca9e');
+    await rx.startNotifications();
+    rx.addEventListener('characteristicvaluechanged',e=>{
+      const raw=new TextDecoder().decode(e.target.value).trim();
+      const n=parseFloat(raw.replace(/[^\d.]/g,''));
+      if(!isNaN(n)){
+        const m=n>100?+(n/1000).toFixed(3):+n.toFixed(3);
+        lastReading=m;
+        if(captureTarget){
+          currentQuote.rooms=currentQuote.rooms.map(r=>r.id==captureTarget.roomId?calcRoom({...r,[captureTarget.field]:String(m)}):r);
+          captureTarget=null;
+          renderQuoteBuild();
+        } else { toast('📏 Laser: '+m+' m'); }
+      }
+    });
+    btStatus='connected';renderQuoteBuild();
+  }catch(e){btStatus='error';renderQuoteBuild();}
+}
+function disconnectBluetooth(){btDevice?.gatt?.disconnect();btStatus='idle';btDevice=null;renderQuoteBuild();}
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function showModal(title,html){
+  document.getElementById('modal-box').innerHTML=`
+    <div class="modal-head"><h3>${title}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+    ${html}`;
+  document.getElementById('modal-bg').style.display='flex';
+}
+function closeModal(){document.getElementById('modal-bg').style.display='none';}
+
+function openModal(type){
+  const clients=load('clients');
+  if(type==='client'){
+    showModal('Add Client',`
+      <div class="field"><label>Name / Company *</label><input id="m-name" placeholder="Client name"></div>
+      <div class="field"><label>Phone</label><input id="m-phone" type="tel" placeholder="0400 000 000"></div>
+      <div class="field"><label>Email</label><input id="m-email" type="email" placeholder="email@example.com"></div>
+      <div class="field"><label>Address</label><input id="m-addr" placeholder="Street address"></div>
+      <div class="field"><label>Type</label><select id="m-type"><option>Residential</option><option>Property Manager</option><option>Commercial</option></select></div>
+      <div class="field"><label>Notes</label><input id="m-notes" placeholder="Any notes"></div>
+      <button class="btn primary" onclick="saveClient()">Save Client</button>`);
+  } else if(type==='job'){
+    showModal('New Job',`
+      <div class="field"><label>Client *</label><select id="m-client"><option value="">Select client…</option>${clients.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Job Description *</label><input id="m-title" placeholder="e.g. Fix leaking tap"></div>
+      <div class="field"><label>Date</label><input id="m-date" type="date"></div>
+      <div class="field"><label>Start Time</label><input id="m-start" type="time" value="08:00"></div>
+      <div class="field"><label>Hourly Rate ($)</label><input id="m-rate" type="number" value="85"></div>
+      <div class="field"><label>Est. Materials ($)</label><input id="m-mat" type="number" value="0"></div>
+      <button class="btn primary" onclick="saveJob()">Save Job</button>`);
+  } else if(type==='lead'){
+    showModal('Add Lead',`
+      <div class="field"><label>Business / Person *</label><input id="m-name" placeholder="Name"></div>
+      <div class="field"><label>Type</label><select id="m-type"><option>Property Manager</option><option>Residential</option><option>Commercial</option></select></div>
+      <div class="field"><label>Contact Name</label><input id="m-contact" placeholder="Contact name"></div>
+      <div class="field"><label>Phone</label><input id="m-phone" type="tel" placeholder="0400 000 000"></div>
+      <div class="field"><label>Notes</label><input id="m-notes" placeholder="Any notes"></div>
+      <button class="btn primary" onclick="saveLead()">Save Lead</button>`);
+  } else if(type==='recurring'){
+    showModal('New Recurring Job',`
+      <div class="field"><label>Client *</label><select id="m-client"><option value="">Select…</option>${clients.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>Job Description *</label><input id="m-title" placeholder="e.g. Monthly inspection"></div>
+      <div class="field"><label>Frequency</label><select id="m-freq"><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option></select></div>
+      <div class="field"><label>First Date</label><input id="m-date" type="date"></div>
+      <div class="field"><label>Start Time</label><input id="m-start" type="time" value="08:00"></div>
+      <div class="field"><label>Hourly Rate ($)</label><input id="m-rate" type="number" value="85"></div>
+      <div class="field"><label>Est. Materials ($)</label><input id="m-mat" type="number" value="50"></div>
+      <button class="btn primary" onclick="saveRecurring()">Save</button>`);
+  }
+}
+
+function g(id){return document.getElementById(id)?.value||'';}
+function saveClient(){
+  const name=g('m-name');if(!name){toast('Name required');return;}
+  const clients=load('clients');
+  clients.push({id:uid(),name,phone:g('m-phone'),email:g('m-email'),address:g('m-addr'),type:g('m-type')||'Residential',notes:g('m-notes'),jobs:0});
+  save('clients',clients);closeModal();toast('Client saved!');renderClients();
+}
+function saveJob(){
+  const client=g('m-client'),title=g('m-title');if(!client||!title){toast('Client & description required');return;}
+  const jobs=load('jobs');
+  jobs.push({id:uid(),client,title,date:g('m-date'),start:g('m-start'),hours:0,rate:parseFloat(g('m-rate'))||85,materials:parseFloat(g('m-mat'))||0,status:'Scheduled',invoiced:false,recurring:false});
+  save('jobs',jobs);closeModal();toast('Job saved!');renderSchedule();renderJobs();
+}
+function saveLead(){
+  const name=g('m-name');if(!name){toast('Name required');return;}
+  const leads=load('leads');
+  leads.push({id:uid(),name,type:g('m-type')||'Property Manager',contact:g('m-contact'),phone:g('m-phone'),notes:g('m-notes'),status:'New'});
+  save('leads',leads);closeModal();toast('Lead saved!');renderLeads();
+}
+function saveRecurring(){
+  const client=g('m-client'),title=g('m-title');if(!client||!title){toast('Client & description required');return;}
+  const recs=load('recurring');
+  recs.push({id:uid(),client,title,frequency:g('m-freq')||'monthly',nextDate:g('m-date'),start:g('m-start'),rate:parseFloat(g('m-rate'))||85,materials:parseFloat(g('m-mat'))||0,active:true});
+  save('recurring',recs);closeModal();toast('Recurring job saved!');renderSchedule();
+}
+
+// ── DATA MANAGER ─────────────────────────────────────────────────────────────
+function openDataManager(){
+  const clients=load('clients').length, jobs=load('jobs').length, quotes=load('quotes').length, leads=load('leads').length, recurring=load('recurring').length;
+  const lastBackup=localStorage.getItem('fixr_last_backup')||'Never';
+  showModal('⚙️ Data & Backup',`
+    <div style="margin-bottom:18px">
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Your Data</div>
+      <div style="background:#0f1420;border-radius:10px;padding:14px">
+        ${[['👥 Clients',clients],['🔧 Jobs',jobs],['📐 Quotes',quotes],['🎯 Leads',leads],['🔁 Recurring',recurring]].map(([l,v])=>`
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;border-bottom:1px solid var(--border)">
+          <span style="color:var(--sub)">${l}</span><span style="font-weight:700;color:#f1f5f9">${v} records</span>
+        </div>`).join('')}
+        <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:13px;margin-top:2px">
+          <span style="color:var(--muted)">Last backup</span><span style="color:var(--green);font-size:12px">${lastBackup}</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Backup & Restore</div>
+
+    <div class="card" style="margin-bottom:10px;padding:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:5px">📤 Export All Data</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.5">Save all your clients, jobs, quotes, leads and recurring jobs to a .json file on your device.</div>
+      <button class="btn success" onclick="exportData()">⬇️ Download Backup File</button>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;padding:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:5px">📥 Import / Restore Data</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.5">Restore from a backup file. New records are <strong style="color:var(--yellow)">merged</strong> with existing data — no duplicates.</div>
+      <label style="display:inline-block;background:#3b82f622;color:var(--blue);border:1px solid #3b82f644;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+        📂 Choose Backup File
+        <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+      </label>
+    </div>
+
+    <div class="card" style="border:1px solid #ef444433;padding:14px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:5px;color:var(--red)">🗑 Clear All Data</div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.5">Permanently delete everything and start fresh. Export a backup first!</div>
+      <button class="btn danger sm" onclick="clearAllData()">⚠️ Clear Everything</button>
+    </div>
+  `);
+}
+
+function exportData(){
+  const data={
+    version:1,
+    exported:new Date().toISOString(),
+    appName:'FIXR PRO',
+    clients:load('clients'),
+    jobs:load('jobs'),
+    quotes:load('quotes'),
+    leads:load('leads'),
+    recurring:load('recurring')
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const date=new Date().toISOString().split('T')[0];
+  a.href=url; a.download='fixr-pro-backup-'+date+'.json'; a.click();
+  URL.revokeObjectURL(url);
+  localStorage.setItem('fixr_last_backup',new Date().toLocaleString());
+  toast('Backup downloaded!');
+  closeModal();
+}
+
+function importData(event){
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.version||!data.clients) throw new Error('Invalid file');
+      let totalImported=0;
+      ['clients','jobs','quotes','leads','recurring'].forEach(key=>{
+        if(!Array.isArray(data[key])) return;
+        const existing=load(key);
+        const existingIds=new Set(existing.map(x=>String(x.id)));
+        const newItems=data[key].filter(x=>!existingIds.has(String(x.id)));
+        totalImported+=newItems.length;
+        save(key,[...existing,...newItems]);
+      });
+      closeModal();
+      toast('Imported '+totalImported+' new records!');
+      renderTab(currentTab);
+    }catch(err){
+      toast('Invalid backup file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData(){
+  if(!confirm('This will permanently delete ALL your data.\n\nExport a backup first!')) return;
+  if(!confirm('Really delete everything? This cannot be undone.')) return;
+  Object.values(KEYS).forEach(k=>localStorage.removeItem(k));
+  localStorage.removeItem('fixr_last_backup');
+  closeModal();
+  initData();
+  toast('All data cleared.');
+  renderTab(currentTab);
+}
+
+// ── SERVICE WORKER ────────────────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').then(()=>console.log('SW registered')).catch(e=>console.log('SW error',e));
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+initData();
+renderDashboard();
+</script>
+</body>
+</html>
